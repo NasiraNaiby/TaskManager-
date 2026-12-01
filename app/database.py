@@ -29,4 +29,7 @@ def get_db():
         yield db
     finally:
         db.close()
-        
+
+
+
+#to test connection of sql and sqlalchemy --   python -c "from app.database import engine ; from sqlalchemy import text; conn = engine.connect(); print(conn.execute(text('Select 1')).scalar());conn.close()"
