@@ -42,3 +42,11 @@ def verify_task_owner(task: Task, user_id: int) -> None:
         raise PermissionError(
             "Vous n'avez pas accès à cette tâche."
         )
+
+def update_task(
+    task: Task,
+    user_id: int,
+    title: str | None = None,
+    status: str | None = None
+) -> Task:
+    pass

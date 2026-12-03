@@ -1,6 +1,6 @@
 import pytest
 
-from app.services.task_service import (validate_title,create_task,get_tasks,verify_task_owner)
+from app.services.task_service import (validate_title,create_task,get_tasks,verify_task_owner,update_task)
 
 
 def test_empty_title():
@@ -64,3 +64,33 @@ def test_owner_can_access_task():
     )
 
     verify_task_owner(task, user_id=1)
+
+
+def test_update_task():
+    task = create_task(
+        user_id=1,
+        title="Apprendre Python"
+    )
+
+    updated_task = update_task(
+        task,
+        user_id=1,
+        title="Apprendre FastAPI",
+        status="completed"
+    )
+
+    assert updated_task.title == "Apprendre FastAPI"
+    assert updated_task.status == "completed"
+
+def test_invalid_status():
+    task = create_task(
+        user_id=1,
+        title="Apprendre Python"
+    )
+
+    with pytest.raises(ValueError):
+        update_task(
+            task,
+            user_id=1,
+            status="invalid"
+        )
