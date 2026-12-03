@@ -49,4 +49,21 @@ def update_task(
     title: str | None = None,
     status: str | None = None
 ) -> Task:
-    pass
+
+    verify_task_owner(task, user_id)
+
+    if title is not None:
+        validate_title(title)
+
+    if status is not None:
+        if status not in ("pending", "in_progress", "completed"):
+            raise ValueError("Le statut est invalide.")
+
+    if title is not None:
+        task.title = title
+
+    if status is not None:
+        task.status = status
+
+    return task
+
