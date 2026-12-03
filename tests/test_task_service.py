@@ -1,6 +1,6 @@
 import pytest
 
-from app.services.task_service import validate_title, create_task
+from app.services.task_service import (validate_title,create_task,get_tasks)
 
 
 def test_empty_title():
@@ -32,3 +32,15 @@ def test_default_status():
     )
 
     assert task.status == "pending"
+
+def test_get_tasks():
+    tasks = [
+        create_task(user_id=1, title="Apprendre Python"),
+        create_task(user_id=1, title="Apprendre FastAPI"),
+        create_task(user_id=2, title="Apprendre Java")
+    ]
+
+    result = get_tasks(tasks, user_id=1)
+
+    assert len(result) == 2
+    assert all(task.user_id == 1 for task in result)

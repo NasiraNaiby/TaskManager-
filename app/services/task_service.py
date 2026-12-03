@@ -25,3 +25,7 @@ def create_task(
     )
 
     return task
+
+
+def get_tasks(tasks: list[Task], user_id: int) -> list[Task]:
+    pass
