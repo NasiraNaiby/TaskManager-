@@ -1,6 +1,6 @@
 import pytest
 
-from app.services.task_service import (validate_title,create_task,get_tasks)
+from app.services.task_service import (validate_title,create_task,get_tasks,verify_task_owner)
 
 
 def test_empty_title():
@@ -44,3 +44,23 @@ def test_get_tasks():
 
     assert len(result) == 2
     assert all(task.user_id == 1 for task in result)
+
+
+
+def test_task_ownership():
+    task = create_task(
+        user_id=1,
+        title="Apprendre FastAPI"
+    )
+
+    with pytest.raises(PermissionError):
+        verify_task_owner(task, user_id=2)
+
+
+def test_owner_can_access_task():
+    task = create_task(
+        user_id=1,
+        title="Apprendre FastAPI"
+    )
+
+    verify_task_owner(task, user_id=1)

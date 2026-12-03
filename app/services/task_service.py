@@ -35,3 +35,7 @@ def get_tasks(tasks: list[Task], user_id: int) -> list[Task]:
             result.append(task)
 
     return result
+
+
+def verify_task_owner(task: Task, user_id: int) -> None:
+    pass
