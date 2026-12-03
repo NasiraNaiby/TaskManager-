@@ -3,5 +3,5 @@
 
 
 def validate_title(title: str):
-    if title == "":
+    if title.strip() == "":
         raise ValueError("Le titre ne peut pas être vide.")
