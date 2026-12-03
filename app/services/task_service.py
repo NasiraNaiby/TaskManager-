@@ -28,4 +28,10 @@ def create_task(
 
 
 def get_tasks(tasks: list[Task], user_id: int) -> list[Task]:
-    pass
+    result = []
+
+    for task in tasks:
+        if task.user_id == user_id:
+            result.append(task)
+
+    return result
