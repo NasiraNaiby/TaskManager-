@@ -1,6 +1,9 @@
 # def validate_title(title: str):
 #     pass ==================================== RED 
 
+from app.models import Task
+
+
 def validate_title(title: str) -> None:
     if not title.strip():
         raise ValueError("Le titre ne peut pas être vide.")
@@ -10,5 +13,15 @@ def create_task(
     user_id: int,
     title: str,
     description: str | None = None
-):
-    pass
+) -> Task:
+
+    validate_title(title)
+
+    task = Task(
+        user_id=user_id,
+        title=title,
+        description=description,
+        status="pending"
+    )
+
+    return task
