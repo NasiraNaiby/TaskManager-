@@ -38,4 +38,7 @@ def get_tasks(tasks: list[Task], user_id: int) -> list[Task]:
 
 
 def verify_task_owner(task: Task, user_id: int) -> None:
-    pass
+    if task.user_id != user_id:
+        raise PermissionError(
+            "Vous n'avez pas accès à cette tâche."
+        )
