@@ -1,2 +1,7 @@
+# def validate_title(title: str):
+#     pass ==================================== RED 
+
+
 def validate_title(title: str):
-    pass
+    if title == "":
+        raise ValueError("Le titre ne peut pas être vide.")
