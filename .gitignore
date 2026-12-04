@@ -25,3 +25,6 @@ htmlcov/
 # IDE
 .vscode/
 .idea/
+
+# db
+backups/
