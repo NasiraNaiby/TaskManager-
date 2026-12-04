@@ -1,9 +1,9 @@
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, EmailStr
 
 
 class UserCreate(BaseModel):
     username: str = Field(min_length=2, max_length=50)
-    email: str = Field(min_length=3, max_length=100)
+    email: EmailStr = Field(max_length=100)
     password: str = Field(min_length=8, max_length=128)
 
 
