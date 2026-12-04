@@ -1,281 +1,762 @@
-# 📋 Task Manager — Application Web
+# 📋 Task Manager — API REST
 
 ## 📌 Présentation du projet
 
-Task Manager est une application web Full-Stack développée dans le cadre de ma formation en développement Back-End.
+Task Manager est une API REST développée dans le cadre de ma formation en développement Back-End.
 
-L'objectif est de créer une application simple, sécurisée et évolutive permettant aux utilisateurs d'organiser leurs tâches quotidiennes, de suivre leur progression et de ne pas oublier leurs activités importantes.
+Elle permet aux utilisateurs de gérer leurs tâches quotidiennes, de suivre leur progression et de gérer leurs échéances dans un environnement sécurisé.
 
-Les utilisateurs pourront accéder à l'application directement depuis leur navigateur web.
+Le projet repose sur une architecture monolithique modulaire, une base de données relationnelle et un système d'authentification avec JWT.
+
+Swagger UI permet d'interagir directement avec l'API depuis un navigateur, sans interface Front-End supplémentaire.
+
+## 🌐 Démonstration en ligne
+
+L'API est déployée sur Render.
+
+- **Application :** https://taskmanager-hibm.onrender.com
+- **Swagger UI :** https://taskmanager-hibm.onrender.com/docs
+- **Health Check :** https://taskmanager-hibm.onrender.com/health
+- **OpenAPI :** https://taskmanager-hibm.onrender.com/openapi.json
+
+Le premier accès peut être plus lent en raison de la mise en veille du service gratuit de Render.
 
 ## 🎯 Besoin métier
 
 **Public cible :** les personnes souhaitant mieux organiser leurs activités quotidiennes et respecter leurs échéances.
 
-**Problématique :** les utilisateurs peuvent oublier certaines tâches importantes ou rencontrer des difficultés à organiser leurs activités.
+**Problématique :** les utilisateurs peuvent rencontrer des difficultés à organiser leurs tâches et à suivre leur progression.
 
-**Solution :** proposer une application centralisée permettant de gérer les tâches personnelles, de suivre leur avancement et de programmer des rappels personnalisés.
+**Solution :** proposer une API centralisée permettant de gérer les tâches personnelles, leurs échéances et leur avancement.
 
-**Valeur métier :** améliorer l'organisation quotidienne, réduire les oublis et faciliter le respect des délais.
+**Valeur métier :** améliorer l'organisation quotidienne, faciliter le suivi des activités et favoriser le respect des délais.
 
-## ⚙️ Fonctionnalités prévues
+## ⚙️ Fonctionnalités réalisées
 
-### MVP — Fonctionnalités principales
+- [x] Création d'un compte utilisateur.
+- [x] Authentification avec JWT.
+- [x] Création d'une tâche.
+- [x] Consultation des tâches personnelles.
+- [x] Consultation d'une tâche spécifique.
+- [x] Modification d'une tâche.
+- [x] Suppression d'une tâche.
+- [x] Gestion des statuts.
+- [x] Gestion des dates et heures d'échéance.
+- [x] Isolation des données entre les utilisateurs.
+- [x] Filtrage des tâches par statut.
+- [x] Pagination des résultats.
+- [x] Validation des données.
+- [x] Documentation interactive Swagger.
+- [x] Tests automatisés.
+- [x] Journalisation des requêtes HTTP.
+- [x] Sauvegarde et test de restauration.
+- [x] Déploiement Cloud.
 
-- Créer une nouvelle tâche.
-- Consulter la liste des tâches.
-- Modifier une tâche existante.
-- Supprimer une tâche.
-- Modifier le statut d'une tâche.
-- Marquer une tâche comme terminée.
-- Définir une date et une heure d'échéance.
-- Créer un compte utilisateur.
-- Se connecter à son compte.
-- Accéder uniquement à ses propres tâches.
-
-### Fonctionnalités complémentaires
-
-- Filtrer les tâches par statut.
-- Paginer les résultats.
-- Programmer des rappels personnalisés.
-- Recevoir des notifications dans l'application.
-- Consulter les notifications reçues.
-- Marquer une notification comme lue.
-
-Les rappels et les notifications seront développés après la réalisation du MVP, selon le temps disponible.
-
-## 🔔 Notifications et rappels
-
-Le système intégrera une fonctionnalité de notifications et de rappels personnalisés.
-
-Les utilisateurs pourront définir une date et une heure pour recevoir un rappel concernant une tâche à effectuer.
-
-Un planificateur de tâches, tel qu'APScheduler, pourra être utilisé pour vérifier les rappels arrivés à échéance et générer les notifications correspondantes.
-
-Dans une première version, les notifications seront accessibles directement dans l'application. L'envoi par e-mail ou Web Push pourra être envisagé ultérieurement.
-
-## 🛠️ Technologies choisies
+## 🛠️ Technologies utilisées
 
 | Domaine | Technologies |
 |---|---|
-| Front-End | HTML, CSS, JavaScript |
-| Back-End | Python, FastAPI |
-| Serveur | Uvicorn |
+| Langage | Python |
+| Back-End | FastAPI |
+| Serveur ASGI | Uvicorn |
 | Base de données | SQLite |
 | ORM | SQLAlchemy |
 | Migrations | Alembic |
-| Validation des données | Pydantic |
-| Authentification | JWT |
-| Hachage des mots de passe | Argon2id |
+| Validation des données | Pydantic, Email Validator |
+| Authentification | JWT, PyJWT |
+| Hachage des mots de passe | Argon2id, Pwdlib |
 | Tests | Pytest, HTTPX |
-| Documentation API | Swagger, OpenAPI |
+| Documentation API | Swagger UI, OpenAPI |
+| Modélisation | Looping |
 | Versionnement | Git, GitHub |
 | Méthodologie | TDD, GitHub Flow |
-| Notifications | APScheduler (envisagé) |
-| Monitoring | Python Logging, Azure Monitor (envisagé) |
-| Cloud | Microsoft Azure (envisagé) |
+| Signature des commits | GPG |
+| Monitoring | Python Logging, Render Logs |
+| Cloud | Render |
+| Sauvegarde | SQLite Backup API |
 
 ## 📝 Justification des choix techniques
 
-### Front-End : HTML, CSS et JavaScript
+### Correspondance entre les besoins métier et les choix techniques
 
-Ces technologies permettent de créer une interface web simple, légère, responsive et interactive.
+| Besoin métier | Solution technique |
+|---|---|
+| Organiser les tâches | API REST et opérations CRUD |
+| Suivre leur progression | Gestion des statuts |
+| Gérer les échéances | Champ `due_at` |
+| Protéger les données personnelles | JWT et contrôle de propriété |
+| Sécuriser les mots de passe | Argon2id |
+| Garantir la cohérence des données | Contraintes SQL et Pydantic |
+| Faciliter la maintenance | Architecture en couches |
+| Limiter les régressions | TDD et tests automatisés |
+| Optimiser les requêtes | Pagination, filtrage et index |
+| Limiter les risques de perte de données | Sauvegarde et restauration |
+| Rendre l'API accessible en ligne | Render |
 
-JavaScript permet de communiquer avec le Back-End grâce à l'API Fetch, sans nécessiter de framework supplémentaire.
+### Python et FastAPI
 
-### Back-End : Python et FastAPI
+Python a été choisi pour sa lisibilité, sa simplicité et la richesse de son écosystème.
 
-Python a été choisi pour sa syntaxe claire, sa facilité d'apprentissage et la richesse de son écosystème.
+FastAPI facilite le développement d'une API REST, la validation des données, la gestion des dépendances et la génération automatique de la documentation OpenAPI.
 
-FastAPI permet de développer une API REST performante, de valider les données et de générer automatiquement une documentation Swagger.
-
-### Base de données : SQLite
+### SQLite
 
 SQLite a été choisi pour sa simplicité, sa légèreté et son intégration avec Python.
 
-Il ne nécessite pas de serveur de base de données supplémentaire et convient aux besoins du MVP.
+Il ne nécessite pas de serveur de base de données supplémentaire, ce qui réduit la complexité technique et les ressources nécessaires au MVP.
 
-Une migration vers PostgreSQL pourra être envisagée si le projet nécessite davantage de connexions simultanées ou une gestion native des rôles et des permissions SQL.
+Ce choix a été accepté par le formateur sous réserve de justifier ses limites.
 
-### ORM : SQLAlchemy
+SQLite ne dispose pas d'un système natif de rôles et de permissions SQL comparable à PostgreSQL. Les autorisations sont donc contrôlées au niveau de l'application.
 
-SQLAlchemy permet de représenter les tables de la base de données sous forme de modèles Python, de gérer les relations et de faciliter les opérations CRUD.
+### SQLAlchemy
 
-Il permet également de séparer l'accès aux données de la logique métier.
+SQLAlchemy permet de représenter les tables sous forme de modèles Python, de gérer les relations et de faciliter les opérations CRUD.
 
-### Migrations : Alembic
+Les repositories permettent de séparer l'accès aux données de la logique métier.
 
-Alembic permet de gérer et de versionner les modifications de la structure de la base de données.
+### Alembic
 
-Il facilite l'ajout de tables, de colonnes, de contraintes et d'index sans devoir systématiquement recréer la base de données.
+Alembic permet de versionner et de reproduire les modifications du schéma de la base de données.
 
-Les fichiers de migration seront enregistrés dans Git afin de garantir la traçabilité et la reproductibilité des modifications.
+Les migrations sont enregistrées dans Git afin de garantir leur traçabilité et leur reproductibilité.
 
-### Tests : Pytest et TDD
+### Swagger UI
 
-Pytest permet d'automatiser les tests des fonctionnalités et des règles métier.
+Swagger UI permet de consulter et de tester les endpoints sans développer une interface Front-End supplémentaire.
 
-La méthodologie TDD permet de développer les fonctionnalités en suivant le cycle Red, Green, Refactor.
+Ce choix respecte le périmètre du projet et le principe KISS — Keep It Simple, Stupid.
 
 ## 🏗️ Architecture de l'application
 
-Le projet repose sur une architecture monolithique organisée en couches :
+Le projet repose sur une architecture monolithique modulaire organisée en couches.
 
-- **Présentation :** interface utilisateur HTML, CSS et JavaScript.
-- **API :** routes FastAPI et gestion des requêtes HTTP.
-- **Services métier :** application des règles métier.
-- **Repositories :** accès aux données avec SQLAlchemy.
-- **Persistance :** base de données SQLite.
+```mermaid
+flowchart TD
+    U[Utilisateur - Swagger UI] --> A[FastAPI - Routers]
+    A --> V[Pydantic - Validation]
+    A --> SEC[JWT et Argon2id]
+    A --> S[Services métier]
+    A --> R[Repositories]
+    SEC --> R
+    S --> M[Modèles SQLAlchemy]
+    R --> M
+    R --> D[(SQLite)]
+    AL[Alembic - Migrations] --> D
+```
 
-Flux de communication :
+### Responsabilités des couches
 
-Utilisateur → Front-End → API REST → Services métier → Repository → SQLite.
+| Couche | Responsabilité |
+|---|---|
+| Routers | Gestion des requêtes et réponses HTTP |
+| Services | Application des règles métier |
+| Repositories | Accès aux données |
+| Models | Modélisation des entités et relations |
+| Schemas | Validation des données |
+| Security | Authentification et contrôle des accès |
+| Database | Connexion et gestion des sessions |
+| Migrations | Versionnement du schéma |
+| Scripts | Sauvegarde et test de restauration |
+| Tests | Validation automatisée des comportements |
 
-Cette architecture facilite la maintenance, les tests et l'évolution de l'application.
+Cette séparation facilite la maintenance et permet de tester les règles métier sans connexion directe à la base de données.
+
+### Structure du projet
+
+```text
+TaskManager-/
+├── app/
+│   ├── main.py
+│   ├── database.py
+│   ├── security.py
+│   ├── models/
+│   │   ├── user.py
+│   │   ├── task.py
+│   │   ├── reminder.py
+│   │   └── notification.py
+│   ├── schemas/
+│   │   ├── user_schema.py
+│   │   └── task_schema.py
+│   ├── routers/
+│   │   ├── auth_router.py
+│   │   └── task_router.py
+│   ├── services/
+│   │   └── task_service.py
+│   ├── repo/
+│   │   ├── user_repo.py
+│   │   └── task_repo.py
+│   └── scripts/
+│       ├── backup.py
+│       └── restor_test.py
+├── migrations/
+│   └── versions/
+├── tests/
+│   ├── test_database.py
+│   ├── test_task_service.py
+│   └── test_api.py
+├── docs/
+│   ├── architecture.md
+│   └── deployment.md
+├── alembic.ini
+├── requirements.txt
+├── .gitignore
+└── README.md
+```
+
+Documentation détaillée : [Architecture technique](docs/architecture.md).
 
 ## 🗄️ Modélisation de la base de données
 
-La conception de la base de données repose sur :
+La conception de la base de données a été réalisée avec Looping en s'appuyant sur les modèles MCD, MLD et MPD.
 
-- MCD — Modèle Conceptuel de Données.
-- MLD — Modèle Logique de Données.
-- MPD — Modèle Physique de Données.
+### Tables de la base de données
 
-### Tables prévues
+| Table | Clé primaire | Description |
+|---|---|---|
+| users | user_id | Informations des utilisateurs |
+| tasks | task_id | Tâches personnelles |
+| reminders | reminder_id | Structure des rappels |
+| notifications | notification_id | Structure des notifications |
 
-| Table | Description |
-|---|---|
-| users | Informations des utilisateurs |
-| tasks | Tâches personnelles |
-| reminders | Rappels programmés |
-| notifications | Notifications générées |
+Les quatre tables sont présentes dans le schéma de la base de données. Le périmètre fonctionnel du MVP concerne les utilisateurs et les tâches. Les rappels et notifications ne disposent pas de logique métier ni d'endpoints opérationnels.
 
-### Relations
+### Diagramme relationnel
 
-- Un utilisateur peut posséder plusieurs tâches.
-- Une tâche appartient à un seul utilisateur.
-- Une tâche peut posséder plusieurs rappels.
-- Un rappel appartient à une seule tâche.
-- Un rappel peut générer au maximum une notification.
+```mermaid
+erDiagram
+    USERS ||--o{ TASKS : possede
+    TASKS ||--o{ REMINDERS : contient
+    REMINDERS ||--o| NOTIFICATIONS : genere
+
+    USERS {
+        int user_id PK
+        string username
+        string email UK
+        string password_hash
+        datetime created_at
+    }
+
+    TASKS {
+        int task_id PK
+        int user_id FK
+        string title
+        text description
+        string status
+        datetime due_at
+        datetime created_at
+        datetime updated_at
+    }
+
+    REMINDERS {
+        int reminder_id PK
+        int task_id FK
+        datetime remind_at
+        string status
+        datetime created_at
+    }
+
+    NOTIFICATIONS {
+        int notification_id PK
+        int reminder_id FK,UK
+        string message
+        datetime created_at
+        datetime read_at
+    }
+```
+
+### Intégrité des données
+
+- Clés primaires et étrangères.
+- Contraintes `NOT NULL`.
+- Unicité des adresses e-mail.
+- Contraintes `CHECK` sur les statuts.
+- Suppression en cascade des données associées.
+- Activation des clés étrangères SQLite.
+- Unicité de la relation entre un rappel et sa notification.
+- Index sur les colonnes utilisées pour les recherches.
+
+### Migrations
+
+La migration initiale Alembic crée les quatre tables, leurs relations, leurs contraintes et leurs index.
+
+Révision initiale : `0ff6e4abf495`.
+
+La cohérence du schéma a été vérifiée avec les commandes :
+
+```bash
+alembic current
+alembic check
+```
 
 ## 🧩 Règles métier
 
 - Le titre d'une tâche est obligatoire.
-- Une tâche appartient à un utilisateur identifié.
+- Un titre vide ou composé uniquement d'espaces est refusé.
+- Une tâche appartient à un seul utilisateur.
 - Un utilisateur ne peut accéder qu'à ses propres tâches.
-- Une tâche peut avoir trois statuts : `pending`, `in_progress` et `completed`.
-- Un rappel doit être programmé à une date future.
-- Une tâche terminée ne doit plus déclencher de nouveau rappel.
-- Un rappel ne doit pas générer plusieurs notifications identiques.
+- Une nouvelle tâche possède par défaut le statut `pending`.
+- L'adresse e-mail doit être valide et unique.
+- Le mot de passe doit contenir entre 8 et 128 caractères.
+- La description et la date d'échéance sont facultatives.
+
+### Statuts des tâches
+
+| Statut | Signification |
+|---|---|
+| pending | En attente |
+| in_progress | En cours |
+| completed | Terminée |
 
 ## 🔐 Sécurité et confidentialité
 
-Les mesures de sécurité prévues sont :
+### Authentification
 
-- Authentification des utilisateurs avec JWT.
+L'utilisateur crée un compte puis se connecte avec son adresse e-mail et son mot de passe.
+
+Les mots de passe sont hachés avec Argon2id avant leur enregistrement dans la base de données.
+
+Après une authentification réussie, un token JWT signé avec l'algorithme HS256 est généré.
+
+Le token possède une durée de validité de 30 minutes.
+
+### Autorisation
+
+Les endpoints de gestion des tâches nécessitent un token valide.
+
+L'identifiant de l'utilisateur est extrait du token et utilisé pour filtrer les requêtes vers la base de données.
+
+Un utilisateur ne peut pas accéder aux tâches d'un autre utilisateur, même s'il connaît leur identifiant.
+
+Une tâche inexistante ou appartenant à un autre utilisateur retourne une erreur HTTP 404.
+
+### Flux d'authentification
+
+```mermaid
+sequenceDiagram
+    participant U as Utilisateur
+    participant A as FastAPI
+    participant S as Security
+    participant D as SQLite
+
+    U->>A: POST /auth/login
+    A->>D: Recherche utilisateur
+    D-->>A: Utilisateur et hash
+    A->>S: Vérification du mot de passe
+    S-->>A: Génération JWT
+    A-->>U: Access token
+    U->>A: Requête avec Bearer Token
+    A->>S: Validation JWT
+    A->>D: Recherche filtrée par user_id
+    D-->>A: Données autorisées
+    A-->>U: Réponse HTTP
+```
+
+### Mesures de sécurité
+
 - Hachage des mots de passe avec Argon2id.
-- Vérification des autorisations sur les routes protégées.
+- Validation et expiration des tokens JWT.
+- Contrôle de propriété des ressources.
 - Validation des données avec Pydantic.
-- Protection contre les injections SQL grâce aux requêtes paramétrées.
-- Gestion des secrets avec des variables d'environnement.
-- Principe du moindre privilège.
-- Utilisation de HTTPS en production.
-- Gestion sécurisée des erreurs et des logs.
-- Sauvegarde et restauration de la base de données.
+- Requêtes paramétrées via SQLAlchemy.
+- Gestion de la clé secrète avec une variable d'environnement.
+- Exclusion des secrets, bases locales et sauvegardes de Git.
+- Utilisation de HTTPS sur Render.
+- Journalisation sans enregistrement des mots de passe ni des tokens.
 
-SQLite ne dispose pas d'un système natif de rôles SQL. Les permissions seront donc principalement contrôlées au niveau de l'application et du fichier de base de données. Le choix de SQLite reste à valider avec le formateur concernant cette exigence.
+### Principe du moindre privilège
+
+Chaque utilisateur possède uniquement les droits nécessaires à la gestion de ses propres tâches.
+
+Aucun rôle administrateur supplémentaire n'est nécessaire dans le périmètre du MVP.
+
+Les autorisations sont gérées au niveau applicatif, car SQLite ne dispose pas de rôles SQL natifs.
 
 ## 🌐 API REST
 
-### Endpoints prévus
+### Endpoints disponibles
 
-| Méthode | Endpoint | Description |
-|---|---|---|
-| GET | / | Accueil de l'API |
-| GET | /health | Vérification du fonctionnement |
-| POST | /auth/register | Inscription |
-| POST | /auth/login | Connexion |
-| GET | /tasks | Liste des tâches |
-| GET | /tasks/{id} | Consulter une tâche |
-| POST | /tasks | Créer une tâche |
-| PATCH | /tasks/{id} | Modifier une tâche |
-| DELETE | /tasks/{id} | Supprimer une tâche |
-| POST | /tasks/{id}/reminders | Créer un rappel |
-| GET | /notifications | Consulter les notifications |
+| Méthode | Endpoint | Description | Authentification |
+|---|---|---|---|
+| GET | `/` | Accueil | Non |
+| GET | `/health` | Vérification du fonctionnement | Non |
+| POST | `/auth/register` | Inscription | Non |
+| POST | `/auth/login` | Connexion | Non |
+| GET | `/tasks/` | Liste des tâches personnelles | Oui |
+| POST | `/tasks/` | Création d'une tâche | Oui |
+| GET | `/tasks/{task_id}` | Consultation d'une tâche | Oui |
+| PATCH | `/tasks/{task_id}` | Modification d'une tâche | Oui |
+| DELETE | `/tasks/{task_id}` | Suppression d'une tâche | Oui |
 
-Les routes liées aux tâches, rappels et notifications seront protégées par authentification.
+### Exemple d'inscription
 
-La documentation Swagger sera accessible à l'adresse :
+`POST /auth/register`
 
-http://127.0.0.1:8000/docs
+```json
+{
+  "username": "demo",
+  "email": "demo@example.com",
+  "password": "ExamplePassword123!"
+}
+```
+
+### Exemple de connexion
+
+`POST /auth/login`
+
+La connexion utilise le format `application/x-www-form-urlencoded`.
+
+```text
+username=demo@example.com
+password=ExamplePassword123!
+```
+
+Exemple de réponse :
+
+```json
+{
+  "access_token": "<token_jwt>",
+  "token_type": "bearer"
+}
+```
+
+Le token doit être transmis dans l'en-tête HTTP des requêtes protégées :
+
+```text
+Authorization: Bearer <token_jwt>
+```
+
+Dans Swagger UI, le bouton **Authorize** permet de s'authentifier en utilisant l'adresse e-mail dans le champ `username`.
+
+### Exemple de création d'une tâche
+
+`POST /tasks/`
+
+```json
+{
+  "title": "Réviser Python",
+  "description": "Revoir les concepts de FastAPI",
+  "due_at": "2027-01-15T18:00:00"
+}
+```
+
+La tâche est créée avec le statut `pending`.
+
+### Exemple de modification
+
+`PATCH /tasks/{task_id}`
+
+```json
+{
+  "status": "completed"
+}
+```
+
+### Pagination et filtrage
+
+```text
+GET /tasks/?skip=0&limit=20&status=pending
+```
+
+| Paramètre | Description |
+|---|---|
+| skip | Nombre de résultats à ignorer, minimum 0 |
+| limit | Nombre de résultats, 20 par défaut et 100 maximum |
+| status | Filtrage facultatif par statut |
+
+Les résultats sont triés par identifiant de tâche afin de garantir un ordre stable.
+
+### Codes HTTP
+
+| Code | Signification |
+|---|---|
+| 200 | Requête réussie |
+| 201 | Ressource créée |
+| 204 | Suppression réussie |
+| 401 | Authentification absente ou invalide |
+| 404 | Ressource inexistante ou inaccessible |
+| 409 | Adresse e-mail déjà utilisée |
+| 422 | Données invalides |
+| 500 | Erreur interne du serveur |
 
 ## 🧪 Tests et méthodologie TDD
 
-Le développement s'appuiera sur le cycle :
+Le développement des règles métier s'appuie sur la méthodologie Test-Driven Development.
+
+### Cycle TDD
 
 1. **Red :** écrire un test qui échoue.
-2. **Green :** développer le code nécessaire pour réussir le test.
-3. **Refactor :** améliorer le code sans modifier son comportement.
+2. **Green :** développer le code minimum nécessaire pour réussir le test.
+3. **Refactor :** améliorer le code lorsque cela est nécessaire, sans modifier son comportement.
 
-### Tests prévus
+Les étapes Red et Green ont été enregistrées dans des commits distincts afin de conserver une preuve de la démarche TDD.
+
+Conformément aux échanges avec le formateur, aucune refactorisation artificielle n'a été réalisée lorsqu'aucune amélioration significative n'était nécessaire.
+
+### Tests unitaires
+
+Fichier : `tests/test_task_service.py`
 
 - Création d'une tâche valide.
-- Refus d'une tâche avec un titre vide.
-- Modification du statut d'une tâche.
-- Refus d'accès aux tâches d'un autre utilisateur.
-- Vérification des routes protégées.
-- Validation des rappels.
-- Vérification des migrations.
+- Refus d'un titre vide.
+- Refus d'un titre composé uniquement d'espaces.
+- Statut par défaut.
+- Filtrage des tâches par utilisateur.
+- Vérification de la propriété d'une tâche.
+- Modification d'une tâche.
+- Refus d'un statut invalide.
+- Refus de modification par un autre utilisateur.
+
+### Tests de la base de données
+
+Fichier : `tests/test_database.py`
+
+- Création d'un utilisateur.
+- Création d'une tâche.
+- Vérification des clés étrangères.
+- Vérification des contraintes de statut.
+- Vérification de la suppression en cascade via l'ORM.
+- Refus des adresses e-mail en double.
+
+### Tests d'intégration API
+
+Fichier : `tests/test_api.py`
+
+- Disponibilité de l'API.
+- Refus d'accès sans authentification.
+- Validation des adresses e-mail.
+- Inscription.
+- Connexion.
+- Refus d'identifiants incorrects.
+- Cycle CRUD complet.
+- Isolation des données entre utilisateurs.
+- Filtrage des tâches par statut.
+
+Les tests d'intégration utilisent une base SQLite en mémoire afin de ne pas modifier les données de développement.
 
 ## ⚡ Performance et numérique responsable
 
-Afin de limiter la consommation de ressources et d'améliorer les performances :
+### Optimisations réalisées
 
-- Utiliser une interface web légère.
-- Limiter les requêtes inutiles.
-- Mettre en place la pagination.
-- Ajouter des index adaptés aux requêtes.
-- Éviter les problèmes de requêtes N+1.
-- Charger uniquement les données nécessaires.
-- Mesurer les performances avant d'ajouter des optimisations complexes.
+- Pagination des résultats.
+- Limitation à 100 tâches par requête.
+- Filtrage directement dans la base de données.
+- Index sur les clés étrangères utilisées dans les recherches.
+- Requêtes limitées aux tâches de l'utilisateur authentifié.
+- Absence de chargement inutile des relations dans les endpoints du MVP.
 
-## ☁️ Déploiement, disponibilité et monitoring
+### Vérification du plan d'exécution
 
-Une stratégie de déploiement sur Microsoft Azure est envisagée.
+La commande SQLite suivante a été utilisée pour analyser une requête :
 
-Les services étudiés sont :
+```sql
+EXPLAIN QUERY PLAN
+SELECT *
+FROM tasks
+WHERE user_id = 1
+ORDER BY task_id
+LIMIT 20;
+```
 
-- Azure App Service pour l'hébergement de l'application.
-- Azure Monitor pour la surveillance.
-- Python Logging pour la journalisation.
-- Endpoint `/health` pour vérifier la disponibilité de l'application.
+Résultat observé :
 
-Une stratégie de sauvegarde, de restauration et de gestion des erreurs sera documentée.
+```text
+SEARCH tasks USING INDEX ix_tasks_user_id (user_id=?)
+```
 
-SQLite sera utilisé pour le développement local. Son utilisation dans le cloud nécessitera un stockage persistant compatible. PostgreSQL pourra être envisagé pour une architecture de production nécessitant plusieurs instances et une meilleure disponibilité.
+Ce résultat confirme que SQLite utilise l'index sur `user_id` pour cette requête. Aucun benchmark comparatif de temps d'exécution n'a été réalisé.
+
+### Numérique responsable
+
+Le projet privilégie une architecture simple et adaptée aux besoins réels.
+
+- Monolithe modulaire plutôt que microservices.
+- SQLite sans serveur de base de données supplémentaire.
+- Swagger UI plutôt qu'un Front-End dédié.
+- Pagination pour limiter les transferts de données.
+- Absence de cache distribué non nécessaire.
+- Absence de services et de processus supplémentaires inutiles.
+- Hébergement adapté à la taille du MVP.
+
+Ces choix permettent de limiter la complexité technique et les ressources nécessaires au fonctionnement du projet.
+
+## 📊 Journalisation et monitoring
+
+Un middleware FastAPI permet de journaliser les requêtes HTTP.
+
+Les informations enregistrées sont :
+
+- Méthode HTTP.
+- Chemin de la requête.
+- Code de réponse HTTP.
+- Temps de traitement en millisecondes.
+- Erreurs internes.
+
+Exemple de journal :
+
+```text
+GET /tasks/ | Status: 200 | Duration: 12.50 ms
+```
+
+Les logs sont consultables dans le terminal en local et dans le tableau de bord Render.
+
+L'endpoint `/health` permet de vérifier que l'application répond correctement.
+
+```json
+{
+  "status": "ok"
+}
+```
+
+Ce contrôle vérifie le fonctionnement de l'application, mais ne constitue pas un contrôle complet de la disponibilité de la base de données.
+
+## 💾 Sauvegarde et restauration
+
+Deux scripts permettent de gérer la sauvegarde et de tester la restauration de la base SQLite.
+
+### Sauvegarde
+
+```bash
+python app/scripts/backup.py
+```
+
+Le script utilise l'API de sauvegarde SQLite, crée un fichier horodaté dans le dossier `backups/` et vérifie son intégrité.
+
+### Test de restauration
+
+```bash
+python app/scripts/restor_test.py
+```
+
+Le script sélectionne la dernière sauvegarde, la restaure dans une base en mémoire et vérifie son intégrité ainsi que la présence des tables.
+
+La base de données principale n'est pas écrasée pendant ce test.
+
+Les sauvegardes sont exclues du versionnement Git afin de protéger les données personnelles.
+
+Les sauvegardes sont manuelles et locales. Elles ne constituent pas un système de sauvegarde automatique externalisé.
+
+## ☁️ Déploiement Cloud
+
+L'application a été déployée sur Render.
+
+Microsoft Azure avait initialement été étudié, mais un problème d'accès au tenant Microsoft Entra a empêché son utilisation.
+
+Render a été retenu pour sa simplicité de configuration et son intégration avec GitHub.
+
+### Configuration du déploiement
+
+| Paramètre | Configuration |
+|---|---|
+| Plateforme | Render |
+| Type de service | Web Service |
+| Runtime | Python |
+| Branche | main |
+| Région | Frankfurt |
+| Offre | Free |
+| Mémoire | 512 MB |
+| Serveur | Uvicorn |
+| Base de données | SQLite |
+| Protocole | HTTPS |
+| Secret | Variable d'environnement SECRET_KEY |
+
+### Commande de build
+
+```bash
+pip install -r requirements.txt
+```
+
+### Commande de démarrage
+
+```bash
+alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+```
+
+### Architecture Cloud
+
+```mermaid
+flowchart TD
+    U[Utilisateur] -->|HTTPS| R[Render Web Service]
+    G[GitHub - main] -->|Déploiement| R
+    R --> A[FastAPI - Uvicorn]
+    A --> D[(SQLite)]
+    A --> L[Render Logs]
+    U -->|Health Check| A
+```
+
+### Disponibilité et résilience
+
+Le déploiement comprend une instance applicative, une connexion HTTPS, la gestion des secrets par variables d'environnement, les migrations automatiques au démarrage et la consultation des logs.
+
+Les scripts locaux de sauvegarde et de restauration permettent de vérifier la récupération des données.
+
+### Limites du déploiement
+
+- L'offre gratuite peut mettre le service en veille.
+- Le redémarrage du service peut entraîner un délai au premier accès.
+- Le stockage SQLite sur l'offre gratuite de Render est éphémère.
+- Les données locales et les données hébergées sont indépendantes.
+- L'architecture ne dispose pas de redondance ni de haute disponibilité.
+
+Le déploiement est adapté à une démonstration pédagogique du MVP.
+
+Le démarrage du service, les migrations, Swagger UI et l'endpoint `/health` ont été vérifiés en ligne. Les tests fonctionnels automatisés ont été réalisés dans l'environnement local.
+
+Documentation détaillée : [Déploiement Cloud](docs/deployment.md).
+
+## 🔄 Versionnement et méthodologie Git
+
+Le projet utilise Git et GitHub avec la méthodologie GitHub Flow.
+
+Le développement a été organisé en branches dédiées :
+
+| Branche | Responsabilité |
+|---|---|
+| main | Version principale du projet |
+| database | Modèles, base de données et migrations |
+| tasks | Règles métier et TDD |
+| api | API REST, authentification et tests |
+| deployment | Sauvegarde et restauration |
+| docs | Documentation technique et Cloud |
+
+Les modifications ont été intégrées à la branche principale à l'aide de Pull Requests.
+
+GitHub Flow a été choisi pour isoler les développements, faciliter la vérification des modifications et conserver une branche principale stable.
+
+Contrairement au Trunk-Based Development, cette organisation permet de séparer les fonctionnalités dans des branches dédiées avant leur intégration.
+
+Les commits Red et Green permettent également de retracer la démarche TDD.
+
+### Signature des commits
+
+Une clé GPG a été générée et configurée dans Git et GitHub afin de permettre la signature numérique des commits.
+
+La signature automatique des nouveaux commits a été activée pendant la phase finale du projet.
+
+Les commits réalisés avant cette configuration ne sont pas signés rétroactivement.
 
 ## 🚀 Installation et lancement
 
 ### Prérequis
 
-- Python 3.10 ou supérieur.
+- Python 3.10 ou supérieur, compatible avec les dépendances du projet.
 - Git.
 - Un environnement de développement, par exemple VS Code.
 
-### Cloner le projet
+### 1. Cloner le projet
 
 ```bash
 git clone https://github.com/NasiraNaiby/TaskManager-.git
 cd TaskManager-
 ```
 
-### Créer un environnement virtuel
+### 2. Créer un environnement virtuel
 
 ```bash
 python -m venv .venv
 ```
 
-Windows :
+Windows PowerShell :
 
 ```powershell
 .\.venv\Scripts\Activate.ps1
@@ -287,72 +768,107 @@ Linux / macOS :
 source .venv/bin/activate
 ```
 
-### Installer les dépendances
+### 3. Installer les dépendances
 
 ```bash
 python -m pip install -r requirements.txt
 ```
 
-### Migrations de la base de données
+### 4. Configurer la clé secrète JWT
 
-Après la configuration de SQLAlchemy et d'Alembic :
+Windows PowerShell :
+
+```powershell
+$env:SECRET_KEY = (python -c "import secrets; print(secrets.token_hex(32))")
+```
+
+Linux / macOS :
+
+```bash
+export SECRET_KEY=$(python -c "import secrets; print(secrets.token_hex(32))")
+```
+
+La clé secrète ne doit jamais être enregistrée dans Git.
+
+Elle doit être définie avant le démarrage de l'application et l'exécution des tests.
+
+La génération d'une nouvelle clé invalide les tokens JWT précédemment créés.
+
+### 5. Appliquer les migrations
 
 ```bash
 alembic upgrade head
 ```
 
-Cette commande applique les migrations disponibles jusqu'à la dernière révision.
+Cette commande crée ou met à jour la structure de la base de données.
 
-Pour créer une nouvelle migration après une modification des modèles :
+### 6. Lancer le serveur
+
+```bash
+python -m uvicorn app.main:app --port 8001
+```
+
+Application : http://127.0.0.1:8001
+
+Swagger UI : http://127.0.0.1:8001/docs
+
+Health Check : http://127.0.0.1:8001/health
+
+### 7. Exécuter les tests
+
+Dans un terminal disposant de l'environnement virtuel actif et de la variable `SECRET_KEY` :
+
+```bash
+python -m pytest -v
+```
+
+### Gestion des migrations
+
+Pour générer une migration après une modification des modèles :
 
 ```bash
 alembic revision --autogenerate -m "Description de la modification"
 ```
 
-Les migrations générées doivent être vérifiées et testées avant leur application.
-
-### Lancer le serveur
+Après vérification du fichier généré :
 
 ```bash
-python -m uvicorn app.main:app --reload
+alembic upgrade head
 ```
 
-Application : http://127.0.0.1:8000
+## 📚 Documentation
 
-Swagger : http://127.0.0.1:8000/docs
-
-### Exécuter les tests
-
-Lorsque les tests seront implémentés :
-
-```bash
-python -m pytest
-```
-
-
+- [Architecture technique](docs/architecture.md)
+- [Déploiement Cloud — Render](docs/deployment.md)
+- [Documentation interactive Swagger](https://taskmanager-hibm.onrender.com/docs)
+- [Spécification OpenAPI](https://taskmanager-hibm.onrender.com/openapi.json)
 
 ## 🎓 Objectifs pédagogiques
 
-Ce projet est réalisé dans le cadre de ma formation en développement Back-End.
-
-Il me permettra de mettre en pratique les compétences suivantes :
+Ce projet m'a permis de mettre en pratique les compétences suivantes :
 
 - Développement d'une API REST.
-- Architecture logicielle et règles métier.
+- Architecture logicielle et séparation des responsabilités.
+- Identification des besoins métier.
 - Modélisation et gestion des bases de données.
 - Utilisation d'un ORM et des migrations.
 - Authentification et autorisation.
 - Sécurité des applications web.
-- Tests unitaires et TDD.
-- Git et méthodologie agile.
-- Optimisation des performances.
+- Tests unitaires et tests d'intégration.
+- Méthodologie TDD.
+- Git, GitHub Flow et Pull Requests.
+- Signature numérique des commits.
+- Optimisation des requêtes.
 - Numérique responsable.
+- Sauvegarde et restauration.
 - Déploiement Cloud et monitoring.
 
 ## 📍 État du projet
 
-Projet en cours de développement.
+Le MVP de Task Manager API est développé et déployé.
 
-Les fonctionnalités, technologies et stratégies présentées dans ce document décrivent le périmètre prévu. Leur implémentation et leur validation seront réalisées progressivement.
+Le projet propose une API REST fonctionnelle pour la gestion sécurisée des tâches personnelles, avec authentification, autorisation, persistance des données, tests automatisés et documentation technique.
 
-La priorité est de développer un MVP fonctionnel, sécurisé, testé et maintenable avant d'ajouter des fonctionnalités complémentaires.
+Le périmètre réalisé correspond aux objectifs pédagogiques du projet Back-End.
+
+**Statut : MVP réalisé — Déploiement Cloud effectué.**
