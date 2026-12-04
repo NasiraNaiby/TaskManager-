@@ -15,18 +15,21 @@ def get_all(
     db: Session,
     user_id: int,
     skip: int = 0,
-    limit: int = 20
+    limit: int = 20,
+    status: str | None = None
 ) -> list[Task]:
 
+    query = db.query(Task).filter(Task.user_id == user_id)
+
+    if status is not None:
+        query = query.filter(Task.status == status)
+
     return (
-        db.query(Task)
-        .filter(Task.user_id == user_id)
-        .order_by(Task.task_id)
+        query.order_by(Task.task_id)
         .offset(skip)
         .limit(limit)
         .all()
     )
-
 
 #this func is for  READ ONE
 def get_by_id(

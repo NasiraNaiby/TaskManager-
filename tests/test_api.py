@@ -241,3 +241,28 @@ def test_user_isolation():
     )
     assert response.status_code == 200
     assert response.json()["title"] == "Tâche privée"
+
+def test_filter_tasks():
+    headers = get_auth_headers()
+
+    response = client.post(
+        "/tasks/",
+        json={"title": "Tâche en attente"},
+        headers=headers
+    )
+    assert response.status_code == 201
+
+    response = client.get(
+        "/tasks/?status=pending",
+        headers=headers
+    )
+    assert response.status_code == 200
+    assert len(response.json()) == 1
+    assert response.json()[0]["status"] == "pending"
+
+    response = client.get(
+        "/tasks/?status=completed",
+        headers=headers
+    )
+    assert response.status_code == 200
+    assert response.json() == []
