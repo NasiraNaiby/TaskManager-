@@ -1,103 +1,146 @@
-# Stratégie de déploiement Cloud — Azure
+# Déploiement Cloud — Render
 
 ## 1. Objectif
 
-Héberger Task Manager API dans un environnement Cloud sécurisé, accessible et supervisé, adapté aux besoins du MVP.
+Rendre Task Manager API accessible en ligne dans un environnement Cloud sécurisé et supervisé.
 
-## 2. Architecture cible
+## 2. Choix de la plateforme
 
-| Service | Responsabilité |
+Azure était initialement envisagé. Cependant, des difficultés d'authentification liées à Microsoft Entra ID ont empêché l'accès au portail.
+
+Render a été retenu pour les raisons suivantes :
+
+- Simplicité de déploiement.
+- Intégration avec GitHub.
+- Compatibilité avec Python et FastAPI.
+- Offre gratuite adaptée à la démonstration du MVP.
+- Disponibilité des logs et des outils de supervision.
+- Accès sécurisé via HTTPS.
+
+## 3. Configuration du déploiement
+
+| Paramètre | Configuration |
 |---|---|
-| Azure App Service | Hébergement de l'API FastAPI |
-| Stockage persistant | Conservation de la base SQLite |
-| Azure Blob Storage | Stockage externe des sauvegardes |
-| Azure Monitor | Supervision et alertes |
+| Plateforme | Render |
+| Type de service | Web Service |
+| Runtime | Python 3 |
+| Branche Git | main |
+| Région | Frankfurt (EU Central) |
+| Offre | Free |
+| Mémoire | 512 MB |
+| Base de données | SQLite |
+| Serveur | Uvicorn |
 
-## 3. Justification des choix
+### Build Command
 
-Azure App Service permet d'héberger l'application sans administrer directement un serveur.
+`pip install -r requirements.txt`
 
-SQLite est conservé pour sa simplicité, son faible coût et son adéquation avec les besoins du MVP. La compatibilité du stockage persistant avec les mécanismes de verrouillage de SQLite devra être vérifiée avant le déploiement.
+### Start Command
 
-## 4. Procédure de déploiement prévue
+`alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT`
 
-1. Créer une instance Azure App Service.
-2. Configurer l'environnement Python.
-3. Déployer le code depuis GitHub.
-4. Installer les dépendances depuis requirements.txt.
-5. Configurer SECRET_KEY dans les variables d'environnement.
-6. Configurer le stockage persistant de la base.
-7. Exécuter les migrations avec Alembic.
-8. Démarrer l'application FastAPI.
-9. Vérifier les endpoints /health et /docs.
-10. Configurer la supervision.
+Les migrations Alembic sont exécutées avant le démarrage de l'application afin de garantir la présence du schéma de base de données.
+
+## 4. Architecture Cloud
+
+```mermaid
+flowchart TD
+    U[Utilisateur / Swagger] -->|HTTPS| R[Render Web Service]
+    G[GitHub - main] -->|Déploiement| R
+    R --> A[FastAPI / Uvicorn]
+    A --> S[Services métier]
+    S --> P[Repositories / SQLAlchemy]
+    P --> D[(SQLite)]
+    A --> L[Logs et monitoring Render]
+```
 
 ## 5. Sécurité
 
-- Communications sécurisées par HTTPS.
+- Communications sécurisées via HTTPS.
 - Authentification par JWT.
 - Hachage des mots de passe avec Argon2.
 - Isolation des données par utilisateur.
-- Protection des secrets dans les variables d'environnement.
-- Restriction des accès à la base SQLite et aux sauvegardes.
-- Absence de secrets et de données sensibles dans les logs.
+- Configuration de SECRET_KEY dans les variables d'environnement Render.
+- Absence de secrets dans le repository GitHub.
+- Validation des données avec Pydantic.
 
-## 6. Disponibilité et résilience
+## 6. Monitoring et observabilité
 
-Le MVP prévoit une seule instance applicative afin de limiter les problèmes de concurrence liés à SQLite.
+Render fournit une interface de consultation des logs et des métriques.
 
-Les mécanismes suivants sont prévus :
+L'application dispose également d'un middleware de journalisation permettant de suivre :
 
-- Surveillance de la disponibilité via /health.
-- Sauvegarde quotidienne de la base.
-- Conservation externe des sauvegardes.
-- Vérification de leur intégrité.
-- Restauration en cas d'incident.
+- Les méthodes HTTP.
+- Les chemins des requêtes.
+- Les codes de réponse HTTP.
+- Les temps de réponse en millisecondes.
+- Les erreurs internes.
 
-Les scripts locaux disponibles sont :
+L'endpoint /health permet de vérifier que l'application répond correctement. Il ne vérifie pas directement la disponibilité de la base de données.
+
+## 7. Disponibilité et résilience
+
+L'application est hébergée sur une instance unique.
+
+Des scripts locaux de sauvegarde et de test de restauration SQLite ont été développés :
 
 - app/scripts/backup.py
 - app/scripts/restore_test.py
 
-Une sauvegarde quotidienne correspond à un objectif de perte maximale de données de 24 heures (RPO), sous réserve du bon fonctionnement des sauvegardes.
+Les sauvegardes sont exclues du repository GitHub.
 
-## 7. Monitoring
+La mise en place de sauvegardes automatisées et externalisées reste une évolution future.
 
-Azure Monitor permettra de surveiller :
+## 8. Limites de l'offre gratuite
 
-- La disponibilité de l'application.
-- Les temps de réponse.
-- Le nombre de requêtes.
-- Les erreurs HTTP 5xx.
-- La consommation CPU et mémoire.
+- Mise en veille automatique après une période d'inactivité.
+- Temps de redémarrage pouvant dépasser 50 secondes.
+- Ressources CPU et mémoire limitées.
+- Absence de stockage persistant pour SQLite.
+- Risque de perte des données lors des redémarrages et redéploiements.
+- Absence de garantie de haute disponibilité.
 
-Des alertes pourront être configurées en cas d'indisponibilité ou d'augmentation des erreurs.
+La base de données locale et la base de données hébergée sont indépendantes. Les utilisateurs créés localement ne sont pas automatiquement transférés vers Render.
 
-## 8. Haute disponibilité et redondance
+## 9. Évolutions possibles
 
-L'architecture actuelle ne garantit pas une haute disponibilité, car elle repose sur une instance unique et une base SQLite.
+Pour un environnement de production, les améliorations suivantes sont envisageables :
 
-Une évolution future pourrait intégrer :
+- Utilisation d'un stockage persistant ou d'une base PostgreSQL managée.
+- Sauvegardes automatiques et externalisées.
+- Configuration d'alertes de disponibilité.
+- Réplication et redondance des services.
+- Mise à l'échelle selon le nombre d'utilisateurs.
 
-- Azure Database for PostgreSQL.
-- Plusieurs instances applicatives.
-- Réplication de la base de données.
-- Répartition de charge.
-- Sauvegardes automatisées.
+## 10. Numérique responsable
 
-Cette évolution n'est pas nécessaire au périmètre actuel du MVP.
-
-## 9. Numérique responsable
-
-- Dimensionnement des ressources selon les besoins réels.
+- Utilisation d'une infrastructure adaptée aux besoins du MVP.
+- Mise en veille automatique en période d'inactivité.
 - Architecture monolithique modulaire.
-- Pagination des résultats.
+- Pagination et filtrage des résultats.
 - Optimisation des requêtes par les index.
-- Absence de services inutiles.
-- Limitation des coûts et de la consommation de ressources.
+- Absence de services supplémentaires inutiles.
 
-## 10. État actuel
+## 11. Résultats du déploiement
 
-Cette documentation présente une stratégie de déploiement prévisionnelle.
+| Vérification | Résultat |
+|---|---|
+| Déploiement Render | Réussi |
+| Migration Alembic | Réussie |
+| Démarrage FastAPI | Réussi |
+| Health Check | Réussi |
+| Accessibilité Swagger | Confirmée |
+| Journalisation HTTP | Confirmée |
+| Authentification en ligne | À valider |
+| CRUD en ligne | À valider |
 
-Le déploiement Azure n'a pas encore été réalisé. Les mécanismes de sauvegarde, de test de restauration et de journalisation sont disponibles localement. La configuration Cloud, les alertes et les sauvegardes automatisées restent à mettre en œuvre.
+## 12. Liens utiles
+
+- API : https://taskmanager-hibm.onrender.com/
+- Swagger : https://taskmanager-hibm.onrender.com/docs
+- Health Check : https://taskmanager-hibm.onrender.com/health
+- OpenAPI : https://taskmanager-hibm.onrender.com/openapi.json
+
+## Conclusion
+
+Task Manager API a été déployée avec succès sur Render. Cette infrastructure répond aux besoins de démonstration du MVP, tout en présentant des limites de persistance et de disponibilité qui devront être traitées avant une utilisation en production.
